@@ -1,0 +1,359 @@
+"""
+Swift M7000D binocular phone shelf (iPhone Pro / regular, not Max)
+Parametric CadQuery model. All units mm.
+
+Coordinates (as mounted):
+  X = left/right along the line between the eyepieces
+  Y = +Y toward YOU (the low side of the tilted shelf; phone rests against the fence here)
+  Z = up along the eyepiece axis; Z=0 is the deck top surface
+
+Parts:
+  body   - deck + two eyepiece collars (print deck-top face DOWN on the bed, no supports)
+  cradle - hooked stop on your side; phone (portrait, camera end down) sits in it (print on its back)
+  rail   - fixed back support bar (print flat)
+  fittest- two short collars at the set spacing, ~15 min print, to check diameters + spacing
+Hardware: 2x M3x25 (cradle) + 2x M3x10 (rail) socket head screw + 4x M3 hex nut + 4x M3 washer
+"""
+import cadquery as cq
+
+# ---------------- MEASURE THESE ----------------
+D_L = 25.0          # left eyepiece (copper, diopter) outer diameter at the top
+D_R = 25.0          # right eyepiece outer diameter at the top
+IPD = 64.0          # eyepiece center-to-center, set the head and read the scale
+RIM_DZ_L = 0.0      # +ve if the left eyepiece rim sits higher than the right
+RIM_DZ_R = 0.0
+TUBE_L_L = 52.5     # left eyepiece: black head surface to rim
+TUBE_L_R = 52.5     # right eyepiece: black head surface to rim
+D_L_BASE = 30.0     # left tube diameter down at the head (below the diopter ring)
+D_R_BASE = 25.0
+DIOP_OD = 30.0      # left diopter ring outer diameter (sleeve clears it so it can't jam)
+DIOP_FROM_RIM = 10.0  # rim down to where the left eyepiece widens to 30 mm (MEASURE; 10 is a conservative guess)
+
+# ---------------- FIT / OPTICS ----------------
+CLEAR = 0.30        # diametral clearance on the collar bore
+RIB_INTERF = 0.25   # crush rib radial interference
+GRIP_H = 10.0       # top grip band on the right sleeve
+BOTTOM_GRIP_H = 8.0 # grip band at the base of each sleeve
+BOTTOM_GAP = 1.0    # sleeve stops this far above the black head
+BEAM_T, BEAM_W = 6.0, 14.0   # outer beams (X thickness, Y width)
+WALL = 2.6
+LENS_ABOVE_RIM = 10.0   # camera lens front to eyepiece rim; ~eye point. Main tuning knob.
+# iPhone 18 Pro: full-width camera plateau at the top edge; that end sits on the cradle foot
+PLATEAU = 2.8       # plateau height above the flat back (18 Pro Max dummies: 11.54 - 8.75)
+BUMP_H = 2.3        # lens rings beyond the plateau (dummies: 13.77 - 11.54)
+RAIL_H = 5.2        # cradle foot height; plateau rests here, lenses float above the sleeves
+RAIL_BACK_H = RAIL_H + PLATEAU   # back rail is taller so the phone sits square to the eyepiece
+
+# ---------------- FRAME ----------------
+DECK_T = 4.0                      # frame thickness
+STRIP_W = 12.0                    # side strips (carry the cradle + rail screws)
+STRIP_Y0, STRIP_Y1 = -58.0, 41.0  # strip length: back rail end, your end
+BRIDGE_W = 8.0                    # bar tying the two sleeves together
+SLOT_W = 3.4
+FENCE_SLOT = (10.0, 35.0)         # cradle screw travel (y)
+RAIL_SLOT = (-52.2, -51.8)        # (unused in the one-piece version)
+
+# ---------------- ONE-PIECE / PRINT-IN-PLACE ----------------
+WALL_T = 5.0          # side walls = beams, full depth
+CENTRE_T = 5.0        # centre wall under the cradle and rail
+WEB_T = 6.0           # cross web tying the sleeves
+BACK_Y, BACK_W = -52.0, 5.0      # fixed back rail
+DIAMOND = 18.0
+DIAMOND_Y = (-46.0, -27.0)
+SLIDE_GAP = 0.45      # lateral clearance, moving part to fixed part
+Z_GAP = 0.30          # cradle bar over the wall tops (snap free after printing)
+TRAVEL_Y0, TRAVEL_Y1 = 7.0, 31.0  # cradle stop-face travel = camera distance from phone top edge
+PRINT_F = 19.0        # cradle position as printed
+LEG_T = 6.0
+LEG_D0, LEG_D1 = 3.0, 6.0         # leg extent behind / in front of the stop face
+DT_Z0, DT_Z1, DT_P = -12.0, -4.0, 2.5   # dovetail rail band and protrusion (45 deg)
+STOP_P = 3.5          # end-block protrusion (past the leg's inner face)
+PITCH = 1.5           # detent step
+NUB_Y = 1.5           # nub position relative to the stop face
+NUB_Z0, NUB_Z1 = -26.0, -20.0
+TAB_L, TAB_W, TAB_T, TAB_SLOT = 8.0, 5.0, 2.0, 0.8
+
+# ---------------- BARS ----------------
+BAR_L = None  # set from frame_x()
+FENCE_LIP_H = 19.0     # cradle height above the foot (hook underside is chamfered 45 deg)
+PHONE_T = 11.6         # thickness at the plateau end (18 Pro ~11.5, no case)
+HOOK = 3.0             # hook reach over the screen edge
+HOOK_T = 2.5
+END_STOP = 4.0       # end walls on the cradle
+FENCE_FOOT = 3.0       # foot the phone edge rests on, toward the phone (-Y)
+FENCE_BODY = 6.0       # body behind the stop face (+Y)
+RAIL_W = 5.0
+NUT_AF, NUT_T = 5.6, 2.6   # M3 nut trap (across flats, depth)
+
+
+def collar(D_top, D_base, rim_dz, tube_l, relief_od=0.0, relief_from_rim=0.0):
+    """Full-length sleeve from the black head up to the eyepiece rim, plus spacer up to the deck.
+    Returns (solid, cut, ribs, od, bot_z)."""
+    rim_z = RAIL_H - BUMP_H - LENS_ABOVE_RIM + rim_dz
+    top = -DECK_T
+    if rim_z > top:
+        raise ValueError("Eyepiece rim above deck bottom: lower LENS_ABOVE_RIM or raise RAIL_H")
+    bot = rim_z - tube_l + BOTTOM_GAP
+    # lower bore must slide over everything below the top grip band
+    b_top = D_top + CLEAR
+    b_low = max(D_top, D_base, relief_od) + CLEAR
+    od = b_low + 2 * WALL
+    grip_bot = rim_z - (relief_from_rim if relief_od else GRIP_H)
+    sleeve = cq.Workplane("XY").workplane(offset=bot).circle(od / 2).extrude(top - bot)
+    stop = cq.Workplane("XY").workplane(offset=rim_z).circle((D_top - 4) / 2).extrude(1 - rim_z)
+    h_c = (b_top - (D_top - 4)) / 2
+    cone = (cq.Workplane("XY").workplane(offset=rim_z - 0.01).circle(b_top / 2)
+            .workplane(offset=h_c + 0.01).circle((D_top - 4) / 2).loft())
+    stop = stop.union(cone)
+    gtop = cq.Workplane("XY").workplane(offset=grip_bot).circle(b_top / 2).extrude(rim_z - grip_bot)
+    glow = cq.Workplane("XY").workplane(offset=bot - 1).circle(b_low / 2).extrude(grip_bot - bot + 1)
+    slit = (cq.Workplane("XY").workplane(offset=bot - 1).center(0, -od / 2)
+            .rect(2.0, WALL * 3 + (b_low - b_top)).extrude(rim_z - bot + 1))
+    cut = stop.union(gtop).union(glow).union(slit)
+    if b_low - b_top > 0.2:
+        h_t = (b_low - b_top) / 2
+        cut = cut.union(cq.Workplane("XY").workplane(offset=grip_bot - 0.01).circle(b_low / 2)
+                        .workplane(offset=h_t + 0.01).circle(b_top / 2).loft())
+    ribs = None
+    def rib_set(z0, h, bore, target):
+        nonlocal ribs
+        rh = (bore - target) / 2 + RIB_INTERF
+        for a in (90, 210, 330):
+            r = (cq.Workplane("XY").workplane(offset=z0).transformed(rotate=(0, 0, a))
+                 .center(bore / 2 - rh / 2 + 0.2, 0).rect(rh + 0.4, 1.6).extrude(h))
+            ribs = r if ribs is None else ribs.union(r)
+    rib_set(grip_bot, rim_z - grip_bot, b_top, D_top)          # grip near the top
+    rib_set(bot, BOTTOM_GRIP_H, b_low, D_base)                 # grip at the base
+    return sleeve, cut, ribs, od, bot
+
+
+def sleeve_od(D, Db, relief=0.0):
+    return max(D, Db, relief) + CLEAR + 2 * WALL
+
+
+def frame_x():
+    """X of the two side strips / beams / screw slots, just outside the wider sleeve."""
+    od = max(sleeve_od(D_L, D_L_BASE, DIOP_OD), sleeve_od(D_R, D_R_BASE))
+    return IPD / 2 + od / 2 + BEAM_T / 2 - 1.0
+
+
+def _bot():
+    """Lowest point of the sleeves = print bed."""
+    bots = []
+    for D, Db, dz, tl in ((D_L, D_L_BASE, RIM_DZ_L, TUBE_L_L), (D_R, D_R_BASE, RIM_DZ_R, TUBE_L_R)):
+        rim_z = RAIL_H - BUMP_H - LENS_ABOVE_RIM + dz
+        bots.append(rim_z - tl + BOTTOM_GAP)
+    return min(bots)
+
+
+def _wall_face():
+    return frame_x() + WALL_T / 2       # outer face x of the side walls
+
+
+def body():
+    """Fixed frame: sleeves, two full-depth side walls (the beams), a centre wall,
+    a cross web between the sleeves, and the fixed back rail. Prints sleeves-down."""
+    fx, bot = frame_x(), _bot()
+    H = -bot
+    specs = ((-1, D_L, D_L_BASE, RIM_DZ_L, TUBE_L_L, DIOP_OD, DIOP_FROM_RIM),
+             (+1, D_R, D_R_BASE, RIM_DZ_R, TUBE_L_R, 0.0, 0.0))
+    solid, cuts, ribs = None, [], []
+    for side, D, Db, dz, tl, rod, rfr in specs:
+        x = side * IPD / 2
+        sl, c, r, od, b = collar(D, Db, dz, tl, rod, rfr)
+        sl = sl.union(cq.Workplane("XY").workplane(offset=-DECK_T).circle(od / 2).extrude(DECK_T))
+        solid = sl.translate((x, 0, 0)) if solid is None else solid.union(sl.translate((x, 0, 0)))
+        # beam: ties this sleeve to its side wall over the full height
+        x_in, x_out = x + side * (od / 2 - 1.0), side * fx
+        solid = solid.union(cq.Workplane("XY").workplane(offset=b).center((x_in + x_out) / 2, 0)
+                            .rect(abs(x_out - x_in), BEAM_W).extrude(-b))
+        cuts.append(c.translate((x, 0, 0)))
+        ribs.append(r.translate((x, 0, 0)))
+    ymid, ylen = (STRIP_Y0 + STRIP_Y1) / 2, STRIP_Y1 - STRIP_Y0
+    for side in (-1, 1):
+        wall = cq.Workplane("XY").workplane(offset=bot).center(side * fx, ymid).rect(WALL_T, ylen).extrude(H)
+        # lightening diamonds (self-supporting), kept clear of the sleeve
+        for yc in DIAMOND_Y:
+            d = (cq.Workplane("YZ").workplane(offset=side * fx - WALL_T)
+                 .center(yc, bot + 4 + DIAMOND / 2).rect(DIAMOND / 1.414, DIAMOND / 1.414)
+                 .extrude(2 * WALL_T).rotate((side * fx, yc, bot + 4 + DIAMOND / 2), (side * fx + 1, yc, bot + 4 + DIAMOND / 2), 45))
+            wall = wall.cut(d)
+        # dovetail rail on the outer face, between two end blocks
+        wf = side * _wall_face()
+        rail = (cq.Workplane("XZ").workplane(offset=-TRAVEL_Y1 - LEG_D1)      # XZ normal is -Y
+                .polyline([(wf, DT_Z0), (wf + side * DT_P, DT_Z0 + DT_P), (wf + side * DT_P, DT_Z1 - DT_P), (wf, DT_Z1)]).close()
+                .extrude(TRAVEL_Y1 + LEG_D1 - (TRAVEL_Y0 - LEG_D0)))
+        wall = wall.union(rail)
+        for (y0, y1) in ((TRAVEL_Y0 - LEG_D0 - 4.0 - SLIDE_GAP, TRAVEL_Y0 - LEG_D0 - SLIDE_GAP),
+                         (TRAVEL_Y1 + LEG_D1 + SLIDE_GAP, min(TRAVEL_Y1 + LEG_D1 + SLIDE_GAP + 4.0, STRIP_Y1))):
+            blk = (cq.Workplane("XZ").workplane(offset=-y1)
+                   .polyline([(wf, DT_Z0 - STOP_P), (wf + side * STOP_P, DT_Z0), (wf + side * STOP_P, DT_Z1), (wf, DT_Z1)]).close()
+                   .extrude(y1 - y0))
+            wall = wall.union(blk)
+        # detent sawtooth (vertical V grooves) on the outer face
+        n = int((TRAVEL_Y1 - TRAVEL_Y0) / PITCH) + 3
+        for i in range(n):
+            yc = TRAVEL_Y0 + NUB_Y - PITCH + i * PITCH
+            v = (cq.Workplane("XY").workplane(offset=NUB_Z0 - 2)
+                 .polyline([(wf + side * 0.01, yc - PITCH / 2), (wf - side * PITCH / 2, yc), (wf + side * 0.01, yc + PITCH / 2)]).close()
+                 .extrude(NUB_Z1 - NUB_Z0 + 4))
+            wall = wall.cut(v)
+        solid = solid.union(wall)
+    centre = cq.Workplane("XY").workplane(offset=bot).center(0, ymid).rect(CENTRE_T, ylen).extrude(H)
+    for yc in (-42.0, -14.0, 22.0):
+        dd = min(H - 24, 24.0)
+        zc = bot + 4 + dd / 2
+        d = (cq.Workplane("YZ").workplane(offset=-CENTRE_T).center(yc, zc).rect(dd / 1.414, dd / 1.414)
+             .extrude(2 * CENTRE_T).rotate((0, yc, zc), (1, yc, zc), 45))
+        centre = centre.cut(d)
+    web = cq.Workplane("XY").workplane(offset=bot).rect(IPD, WEB_T).extrude(H)
+    back = (cq.Workplane("XY").center(0, BACK_Y).rect(2 * fx + WALL_T, BACK_W).extrude(RAIL_BACK_H)
+            .edges("|X and >Z").fillet(1.0))
+    solid = solid.union(centre).union(web).union(back)
+    for c in cuts:
+        solid = solid.cut(c)
+    for r in ribs:
+        solid = solid.union(r)
+    return solid
+
+
+def slider(F=None):
+    """Captive cradle: a hooked bar across the top, a leg down each side wall that hooks
+    its dovetail, and a flex tab with a V nub that clicks into the sawtooth."""
+    if F is None:
+        F = PRINT_F
+    fx, bot = frame_x(), _bot()
+    wfx = _wall_face()
+    lx0 = wfx + SLIDE_GAP                    # leg inner face |x|
+    lx1 = lx0 + LEG_T
+    top = RAIL_H + FENCE_LIP_H
+    hook_tip_z = RAIL_H + PHONE_T + 0.8 + HOOK      # 45deg chamfer under the hook
+    bar_x = 2 * lx1
+    # cradle profile in local y (stop face at 0, phone toward -y), z absolute
+    body_ = cq.Workplane("XY").workplane(offset=Z_GAP).center(0, FENCE_BODY / 2).rect(bar_x, FENCE_BODY).extrude(top - Z_GAP)
+    foot = cq.Workplane("XY").workplane(offset=Z_GAP).center(0, -FENCE_FOOT / 2).rect(bar_x, FENCE_FOOT + 0.02).extrude(RAIL_H - Z_GAP)
+    hook = (cq.Workplane("YZ").workplane(offset=-bar_x / 2)
+            .polyline([(0.01, hook_tip_z - HOOK), (-HOOK, hook_tip_z), (-HOOK, top), (0.01, top)]).close()
+            .extrude(bar_x))
+    f = body_.union(foot).union(hook)
+    for sx in (-1, 1):   # phone end stops, sitting over the side walls
+        x = sx * (fx + WALL_T / 2 - END_STOP / 2)
+        f = f.union(cq.Workplane("XY").workplane(offset=RAIL_H - 0.01).center(x, -HOOK / 2)
+                    .rect(END_STOP, HOOK + 0.02).extrude(hook_tip_z - HOOK - RAIL_H + 0.02))
+    for side in (-1, 1):
+        xc = side * (lx0 + LEG_T / 2)
+        leg = cq.Workplane("XY").workplane(offset=bot).center(xc, (LEG_D1 - LEG_D0) / 2).rect(LEG_T, LEG_D0 + LEG_D1).extrude(Z_GAP - bot + 0.01)
+        # dovetail groove = rail grown by SLIDE_GAP
+        wf = side * wfx
+        g = SLIDE_GAP
+        groove = (cq.Workplane("XZ").workplane(offset=-LEG_D1 - 1)
+                  .polyline([(wf, DT_Z0 - g * 2.4), (wf + side * (DT_P + g), DT_Z0 + DT_P - g * 0.4),
+                             (wf + side * (DT_P + g), DT_Z1 - DT_P + g * 0.4), (wf, DT_Z1 + g * 2.4)]).close()
+                  .extrude(LEG_D0 + LEG_D1 + 2))
+        leg = leg.cut(groove)
+        # flex tab: pocket from the outside leaves a thin tab on the inner side.
+        # Tab is rooted at the BOTTOM (prints on the leg) with its free end up.
+        tz0, tz1 = NUB_Z0 - TAB_L, NUB_Z1 + 1.0
+        tab_y = NUB_Y
+        h = tz1 - tz0 + TAB_SLOT
+        pocket = (cq.Workplane("XY").workplane(offset=tz0)
+                  .center(side * (lx0 + TAB_T + (LEG_T - TAB_T) / 2 + 0.5), tab_y).rect(LEG_T - TAB_T + 1, TAB_W + 2 * TAB_SLOT).extrude(h))
+        slots = None
+        for dy in (-(TAB_W + TAB_SLOT) / 2, (TAB_W + TAB_SLOT) / 2):
+            sl_ = (cq.Workplane("XY").workplane(offset=tz0)
+                   .center(side * (lx0 + LEG_T / 2), tab_y + dy).rect(LEG_T + 2, TAB_SLOT).extrude(h))
+            slots = sl_ if slots is None else slots.union(sl_)
+        endgap = (cq.Workplane("XY").workplane(offset=tz1)
+                  .center(side * (lx0 + LEG_T / 2), tab_y).rect(LEG_T + 2, TAB_W + 2 * TAB_SLOT).extrude(TAB_SLOT))
+        leg = leg.cut(pocket).cut(slots).cut(endgap)
+        # V nub on the tab's inner face, in register with a groove, SLIDE_GAP off it
+        lf = side * lx0
+        nub = (cq.Workplane("XY").workplane(offset=NUB_Z0)
+               .polyline([(lf + side * 0.01, tab_y - PITCH / 2), (lf - side * (PITCH / 2 - SLIDE_GAP * 1.414 + SLIDE_GAP), tab_y), (lf + side * 0.01, tab_y + PITCH / 2)]).close()
+               .extrude(NUB_Z1 - NUB_Z0))
+        leg = leg.union(nub)
+        f = f.union(leg)
+    return f.translate((0, F, 0))
+
+
+def onepiece():
+    return body().union(slider())
+
+
+def _unused_nut_traps(bar, y_screw):
+    for sx in (-frame_x(), frame_x()):
+        hole = cq.Workplane("XY").workplane(offset=-1).center(sx, y_screw).circle(1.7).extrude(30)
+        trap = cq.Workplane("XY").workplane(offset=-0.01).center(sx, y_screw).polygon(6, NUT_AF / 0.866).extrude(NUT_T)
+        # nut trap opens on the bottom face; screw comes up from under the deck
+        bar = bar.cut(hole)
+    return bar
+
+
+def bar_l():
+    return 2 * frame_x() + STRIP_W
+
+
+def fence():
+    """Hooked cradle. Local: z=0 on deck, phone edge stop face at y=0, phone toward -Y.
+    Print it lying on its back face (+Y) so the hook needs no support."""
+    top = RAIL_H + FENCE_LIP_H
+    foot = cq.Workplane("XY").center(0, (FENCE_BODY - FENCE_FOOT) / 2).rect(bar_l(), FENCE_FOOT + FENCE_BODY).extrude(RAIL_H)
+    body = cq.Workplane("XY").workplane(offset=RAIL_H).center(0, FENCE_BODY / 2).rect(bar_l(), FENCE_BODY).extrude(FENCE_LIP_H)
+    hook_z = min(RAIL_H + PHONE_T + 0.8, top - HOOK_T)
+    hook = cq.Workplane("XY").workplane(offset=hook_z).center(0, -HOOK / 2 + 0.01).rect(bar_l(), HOOK + 0.02).extrude(top - hook_z)
+    f = foot.union(body).union(hook)
+    # end stops: close both ends of the phone slot so it can't slide out sideways
+    for sx in (-1, 1):
+        x = sx * (bar_l() / 2 - END_STOP / 2)
+        f = f.union(cq.Workplane("XY").workplane(offset=RAIL_H - 0.01).center(x, -HOOK / 2)
+                    .rect(END_STOP, HOOK + 0.02).extrude(hook_z - RAIL_H + 0.02))
+    ys = FENCE_BODY / 2 + 0.5
+    for sx in (-frame_x(), frame_x()):
+        f = f.cut(cq.Workplane("XY").workplane(offset=-1).center(sx, ys).circle(1.7).extrude(top + 2))
+        f = f.cut(cq.Workplane("XY").workplane(offset=top - NUT_T).center(sx, ys)
+                  .polygon(6, NUT_AF / 0.866).extrude(NUT_T + 1))
+    return f, ys
+
+
+def rail():
+    r = cq.Workplane("XY").rect(bar_l(), RAIL_W).extrude(RAIL_BACK_H).edges("|X and >Z").fillet(1.0)
+    for sx in (-frame_x(), frame_x()):
+        r = r.cut(cq.Workplane("XY").workplane(offset=-1).center(sx, 0).circle(1.7).extrude(20))
+        r = r.cut(cq.Workplane("XY").workplane(offset=RAIL_BACK_H - NUT_T).center(sx, 0)
+                  .polygon(6, NUT_AF / 0.866).extrude(NUT_T + 1))
+    return r
+
+
+def fittest():
+    """Six 8 mm sizing rings: three for the 25 mm tops, three for the 30 mm left base,
+    bored for nominal -0.4 / 0 / +0.4 mm. Notches on the rim: 1 = small, 2 = nominal, 3 = large."""
+    parts = None
+    sizes = [(D_R, -0.4), (D_R, 0.0), (D_R, 0.4), (D_L_BASE, -0.4), (D_L_BASE, 0.0), (D_L_BASE, 0.4)]
+    x = 0.0
+    for i, (D0, dd) in enumerate(sizes):
+        D = D0 + dd
+        b = D + CLEAR
+        od = b + 2 * WALL
+        x += od / 2 + (0 if i == 0 else 4)
+        ring = cq.Workplane("XY").center(x, 0).circle(od / 2).circle(b / 2).extrude(8)
+        ring = ring.cut(cq.Workplane("XY").workplane(offset=-1).center(x, -od / 2).rect(2.0, WALL * 3).extrude(10))
+        for a in (90, 210, 330):
+            rh = RIB_INTERF + 0.15
+            ring = ring.union(cq.Workplane("XY").center(x, 0).transformed(rotate=(0, 0, a))
+                              .center(b / 2 - rh / 2 + 0.2, 0).rect(rh + 0.4, 1.6).extrude(8))
+        for k in range(i % 3 + 1):
+            ring = ring.cut(cq.Workplane("XY").workplane(offset=6.8).center(x - 3 + 3 * k, od / 2 - 0.5).rect(1.2, 3).extrude(2))
+        parts = ring if parts is None else parts.union(ring)
+        x += od / 2
+    return parts
+
+
+if __name__ == "__main__":
+    import os
+    os.makedirs("out", exist_ok=True)
+    one = onepiece()
+    one = one.translate((0, 0, -_bot()))           # sleeves on the bed
+    cq.exporters.export(one, "out/Scope phone holder (one piece).stl", tolerance=0.02, angularTolerance=0.1)
+    cq.exporters.export(one, "out/Scope phone holder (one piece).step")
+    cq.exporters.export(fittest(), "out/Fit test rings.stl")
+    print("ok")

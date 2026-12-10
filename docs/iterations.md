@@ -1,0 +1,91 @@
+# Design iterations
+
+13 iterations so far. Each one starts from a decision about what to change.
+
+Volumes are the total printed plastic for that version (PETG is about 1.27 g/cm³). A dash means the number wasn't recorded. Iterations 1 to 7 used a guessed 33 mm eyepiece diameter; iteration 8 replaced it with measured values. CAD for iterations 6, 8, 12 and 13 is in `cad/`; the other versions were overwritten as the design changed.
+
+## Starting point
+
+Reference photos of the Swift M7000D binocular head, with a pen for scale:
+
+![Swift M7000D eyepieces](images/m7000d-eyepieces-front.jpg)
+
+## 1. Two-eyepiece yoke with a phone shelf
+
+**Decision:** loop over both eyepieces at a fixed spacing instead of clamping one, because two loops are more secure. Make the phone mount a shelf the phone can slide left and right on.
+
+**Result:** two rings joined by a flat deck. The phone lay in landscape against an adjustable fence, with an adjustable back rail, both held by M3 screws in slots.
+
+## 2. Full-length sleeves and beams
+
+**Decision:** cover each whole eyepiece and extend beams out to hold the shelf, as in this side-view sketch:
+
+![Original side-view sketch](images/sketch-side-view.jpg)
+
+**Result:** sleeves running the full eyepiece length, with a beam on the outer side of each sleeve up to the shelf. On the left (diopter) eyepiece, a relief keeps the sleeve from jamming the diopter ring.
+
+## 3. Bedside-stand phone position
+
+**Decision:** hold the phone the way a bedside charger stand does, upright rather than flat.
+
+**Result:** the phone stands in portrait in a hooked cradle, camera end down, with a fixed back rail. The phone's angle is set by the eyepiece axis, so on the inclined head it already leans like a stand.
+
+## 4. Remove the deck plate (about 68 cm³, down from about 128)
+
+**Decision:** too much material; the model no longer matched the approved drawing.
+
+**Result:** the large deck plate was removed. All that's left is the sleeves, the beams, two thin side strips, the cradle, and the rail.
+
+## 5. Stop the phone sliding out
+
+**Decision:** the phone looked like it would slide off.
+
+**Result:** checked the design at the real head tilt, where gravity pushes the phone into the cradle. Added end stops to the cradle so the phone can't slide out sideways.
+
+## 6. One print plate, sized for the iPhone 18 Pro (about 71 cm³)
+
+**Decision:** export all parts as .3mf on one plate, and make sure it fits the iPhone 18 Pro.
+
+**Result:** the 18 Pro's full-width camera plateau didn't fit under the old hook. The cradle got taller, and the back rail got taller so the phone stays square to the eyepiece. CAD: `cad/history/v06-iphone18-bolt-on/`.
+
+## 7. Print in place (about 123 cm³)
+
+**Decision:** one print, no assembly. Of three options (snap-fit, fixed one-piece, one piece with a captive slider), chose the captive slider to keep the camera adjustment.
+
+**Result:** the cradle prints already trapped on 45° dovetail rails, with a flex tab that clicks into 1.5 mm detents. Full-height walls hold everything up during printing.
+
+## 8. Real measurements (about 157 cm³)
+
+**Decision:** measured the eyepieces: 25 mm OD at the top, 30 mm max on the left, 52.5 mm long.
+
+**Result:** the sleeves were rebuilt to those sizes and became taller. A six-ring sizing test (25 mm and 30 mm, each at −0.4, 0 and +0.4 mm) was added to confirm the fit before printing the full part. CAD: `cad/history/v08-measured-one-piece/`.
+
+## 9. Bare bones (about 87 cm³)
+
+**Decision:** cut filament as much as possible.
+
+**Result:** thinner walls; the walls below the track became open pointed arches; windows were cut in the sleeves; the frame got shorter front to back.
+
+## 10. Remove the arch roofs (about 80 cm³)
+
+**Decision:** the pointed tops over the windows are unnecessary.
+
+**Result:** square windows; the band above each window now prints as a bridge.
+
+## 11. Remove the center spokes (about 74 cm³)
+
+**Decision:** the center wall and the tie between the sleeves aren't needed.
+
+**Result:** both removed; the cradle bar and back rail now bridge during printing.
+
+## 12. Target about 50 g; larger sleeve on the left (about 36 cm³, about 46 g)
+
+**Decision:** give up some stiffness to get near 50 g. Make sure the larger (30 mm) sleeve is on the left eyepiece.
+
+**Result:** found and fixed a mirror error: earlier versions put the larger sleeve on the user's right. The sleeves became open cages of 4 mm struts, and the cradle walls went to 2.5 mm with windows and a segmented hook. CAD: `cad/history/v12-one-piece-46g/`.
+
+## 13. Two parts (about 31.6 cm³, about 40 g)
+
+**Decision:** split it into two parts, so nothing is printed only to hold the part up during printing.
+
+**Result:** the frame prints upside down, so its walls no longer reach down to the bed. The back rail moved onto the cradle, which became a sliding carriage, printed on its back. The carriage drops onto the back of the track and slides forward. CAD: `cad/current/`.
