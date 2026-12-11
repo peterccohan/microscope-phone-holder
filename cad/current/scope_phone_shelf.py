@@ -74,11 +74,11 @@ SLIDE_GAP = 0.45      # lateral clearance, moving part to fixed part
 Z_GAP = 0.30          # cradle bar over the wall tops (snap free after printing)
 TRAVEL_Y0, TRAVEL_Y1 = 7.0, 31.0  # cradle stop-face travel = camera distance from phone top edge
 PRINT_F = 19.0        # cradle position as printed
-LEG_T = 5.0  
+LEG_T = 8.0  
 LEG_D0, LEG_D1 = 6.5, 2.5  # leg extent behind / in front of the stop face
 DT_Z0, DT_Z1, DT_P = -9.5, -2.5, 2.5  # dovetail rail band and protrusion (45 deg)
 STOP_P = 3.5          # end-block protrusion (past the leg's inner face)
-PITCH = 1.5           # detent step
+PITCH = 2.0  # detent step
 NUB_Y = -2.0  # nub position relative to the stop face
 NUB_Z0, NUB_Z1 = -18.5, -13.5  
 TAB_L, TAB_W, TAB_T, TAB_SLOT = 8.0, 5.0, 2.0, 0.8
@@ -208,6 +208,87 @@ def _wall_face():
     return frame_x() + WALL_T / 2       # outer face x of the side walls
 
 
+def _box(x0, x1, y0, y1, z0, z1):
+    xa, xb = min(x0, x1), max(x0, x1)
+    ya, yb = min(y0, y1), max(y0, y1)
+    za, zb = min(z0, z1), max(z0, z1)
+    return cq.Workplane("XY").box(xb - xa, yb - ya, zb - za, centered=False).translate((xa, ya, za))
+
+
+def _lock_x():
+    """x positions (unsigned) of the lock parts."""
+    wfx = _wall_face()
+    lx0 = wfx + SLIDE_GAP
+    lx1 = lx0 + LEG_T
+    xo0 = lx1 + BK_GAP           # rail inner face
+    xo1 = xo0 + OW_T             # rail outer face
+    xb0 = xo1 + BTN_GAP          # button inner face
+    return wfx, lx0, lx1, xo0, xo1, xb0, xb0 + BTN_T
+
+
+def _rail_lock(side):
+    """Frame side: outer rail with a long window and a row of square notches, held off the
+    wall by two fins with 45 deg gussets (prints with no supports)."""
+    wfx, lx0, lx1, xo0, xo1, xb0, xb1 = _lock_x()
+    s = side
+    y0 = TRAVEL_Y0 - LEG_D0 - SLIDE_GAP
+    y1 = TRAVEL_Y1 + LEG_D1 + SLIDE_GAP
+    r = _box(s * xo0, s * xo1, y0, y1, OW_Z0, OW_Z1)
+    for (fa, fb) in ((y0 - 4.0, y0 + 0.01), (y1 - 0.01, y1 + 4.0)):
+        r = r.union(_box(s * wfx, s * xo1, fa, fb, OW_Z0, OW_Z1))
+        g = (cq.Workplane("XZ").workplane(offset=-fb)
+             .polyline([(s * wfx, OW_Z0 + 0.01), (s * xo1, OW_Z0 + 0.01), (s * wfx, OW_Z0 - (xo1 - wfx))]).close()
+             .extrude(fb - fa))
+        r = r.union(g)
+    # window for the button stem
+    wy0 = TRAVEL_Y0 + PR_Y - 2.0 - 0.4
+    wy1 = TRAVEL_Y1 + PR_Y + 2.0 + 0.4
+    r = r.cut(_box(s * (xo0 - 0.5), s * (xo1 + 0.5), wy0, wy1, STEM_ROOT_Z - 0.1, STEM_Z1 + 0.4))
+    # notches on the rail's inner face, one for every 2 mm step
+    ys = sorted({round(TRAVEL_Y0 + t + k * PITCH, 3) for t in TOOTH_YS
+                 for k in range(int((TRAVEL_Y1 - TRAVEL_Y0) / PITCH) + 1)})
+    for yc in ys:
+        r = r.cut(_box(s * (xo0 - 0.01), s * (xo0 + NOTCH_D), yc - NOTCH_W / 2, yc + NOTCH_W / 2,
+                       TOOTH_Z0 - BK_GAP, TOOTH_Z1 + BK_GAP))
+    return r
+
+
+def _arm_cuts_and_adds(side):
+    """Cradle side, local y: carve the spring arm out of the leg's outer layer, and add its
+    teeth, the stem through the window, and the thumb button."""
+    wfx, lx0, lx1, xo0, xo1, xb0, xb1 = _lock_x()
+    s = side
+    xa0 = lx1 - PR_T                 # arm inner face
+    ya, yb = PR_Y - PR_W / 2, PR_Y + PR_W / 2
+    sl = 0.8
+    cut = _box(s * (xa0 - PR_GAP), s * xa0, ya, yb, PR_Z0, PR_Z1 + sl)          # flex room behind the arm
+    cut = cut.union(_box(s * (xa0 - PR_GAP), s * (lx1 + 1), ya - sl, ya, PR_Z0, PR_Z1 + sl))
+    cut = cut.union(_box(s * (xa0 - PR_GAP), s * (lx1 + 1), yb, yb + sl, PR_Z0, PR_Z1 + sl))
+    cut = cut.union(_box(s * (xa0 - PR_GAP), s * (lx1 + 1), ya - sl, yb + sl, PR_Z1, PR_Z1 + sl))
+    add = None
+    for ty in TOOTH_YS:
+        t = _box(s * (lx1 - 0.01), s * (lx1 + TOOTH_D), ty - TOOTH_W / 2, ty + TOOTH_W / 2, TOOTH_Z0, TOOTH_Z1)
+        add = t if add is None else add.union(t)
+    # stem: 45 deg ramp underneath, from the arm out through the window to the button
+    L = xb0 + 0.01 - lx1
+    stem = (cq.Workplane("XZ").workplane(offset=-(PR_Y + 2.0))
+            .polyline([(s * (lx1 - 0.01), STEM_ROOT_Z), (s * (lx1 + L), STEM_ROOT_Z + L),
+                       (s * (lx1 + L), STEM_Z1), (s * (lx1 - 0.01), STEM_Z1)]).close()
+            .extrude(4.0))
+    add = add.union(stem)
+    zb0 = STEM_ROOT_Z + L
+    btn = _box(s * xb0, s * xb1, PR_Y - BTN_W / 2, PR_Y + BTN_W / 2, zb0, BTN_TOP)
+    # 45 deg chamfers where the button overhangs the 4 mm stem
+    for sgn in (-1, 1):
+        yy = PR_Y + sgn * BTN_W / 2
+        ch = (cq.Workplane("YZ").workplane(offset=min(s * xb0, s * xb1) - 0.01)
+              .polyline([(yy, zb0 - 0.01), (PR_Y + sgn * 2.0, zb0 - 0.01), (yy, zb0 + (BTN_W / 2 - 2.0))]).close()
+              .extrude(BTN_T + 0.02))
+        btn = btn.cut(ch)
+    add = add.union(btn)
+    return cut, add
+
+
 def body_onepiece():
     """Fixed frame: sleeves, two full-depth side walls (the beams), a centre wall,
     a cross web between the sleeves, and the fixed back rail. Prints sleeves-down."""
@@ -258,14 +339,16 @@ def body_onepiece():
                    .polyline([(wf, DT_Z0 - STOP_P), (wf + side * STOP_P, DT_Z0), (wf + side * STOP_P, DT_Z1), (wf, DT_Z1)]).close()
                    .extrude(y1 - y0))
             wall = wall.union(blk)
-        # detent sawtooth (vertical V grooves) on the outer face
-        n = int((TRAVEL_Y1 - TRAVEL_Y0) / PITCH) + 3
-        for i in range(n):
-            yc = TRAVEL_Y0 + NUB_Y - PITCH + i * PITCH
-            v = (cq.Workplane("XY").workplane(offset=NUB_Z0 - 2)
-                 .polyline([(wf + side * 0.01, yc - PITCH / 2), (wf - side * PITCH / 2, yc), (wf + side * 0.01, yc + PITCH / 2)]).close()
-                 .extrude(NUB_Z1 - NUB_Z0 + 4))
-            wall = wall.cut(v)
+        if BUCKLE:
+            wall = wall.union(_rail_lock(side))
+        else:
+            n = int((TRAVEL_Y1 - TRAVEL_Y0) / PITCH) + 3
+            for i in range(n):
+                yc = TRAVEL_Y0 + NUB_Y - PITCH + i * PITCH
+                v = (cq.Workplane("XY").workplane(offset=NUB_Z0 - 2)
+                     .polyline([(wf + side * 0.01, yc - PITCH / 2), (wf - side * PITCH / 2, yc), (wf + side * 0.01, yc + PITCH / 2)]).close()
+                     .extrude(NUB_Z1 - NUB_Z0 + 4))
+                wall = wall.cut(v)
         solid = solid.union(wall)
     centre = cq.Workplane("XY").workplane(offset=bot).center(0, ymid).rect(CENTRE_T, ylen).extrude(H)
     for (u0, u1) in ((STRIP_Y0 + 4, -4.0), (4.0, STRIP_Y1 - 4)):
@@ -326,7 +409,7 @@ def slider_onepiece(F=None):
                     .rect(END_STOP, HOOK + 0.02).extrude(hook_tip_z - HOOK - RAIL_H + 0.02))
     for side in (-1, 1):
         xc = side * (lx0 + LEG_T / 2)
-        lz = NUB_Z0 - TAB_L - LEG_ROOT
+        lz = (PR_Z0 - 1.5) if BUCKLE else (NUB_Z0 - TAB_L - LEG_ROOT)
         yc = (LEG_D1 - LEG_D0) / 2
         leg = cq.Workplane("XY").workplane(offset=lz).center(xc, yc).rect(LEG_T, LEG_D0 + LEG_D1).extrude(Z_GAP - lz + 0.01)
         # thin post from the bed, tapering out to the leg at 45 deg (no overhang)
@@ -344,27 +427,31 @@ def slider_onepiece(F=None):
                              (wf + side * (DT_P + g), DT_Z1 - DT_P + g * 0.4), (wf, DT_Z1 + g * 2.4)]).close()
                   .extrude(LEG_D0 + LEG_D1 + 2))
         leg = leg.cut(groove)
-        # flex tab: pocket from the outside leaves a thin tab on the inner side.
-        # Tab is rooted at the BOTTOM (prints on the leg) with its free end up.
-        tz0, tz1 = NUB_Z0 - TAB_L, NUB_Z1 + 1.0
-        tab_y = NUB_Y
-        h = tz1 - tz0 + TAB_SLOT
-        pocket = (cq.Workplane("XY").workplane(offset=tz0)
-                  .center(side * (lx0 + TAB_T + (LEG_T - TAB_T) / 2 + 0.5), tab_y).rect(LEG_T - TAB_T + 1, TAB_W + 2 * TAB_SLOT).extrude(h))
-        slots = None
-        for dy in (-(TAB_W + TAB_SLOT) / 2, (TAB_W + TAB_SLOT) / 2):
-            sl_ = (cq.Workplane("XY").workplane(offset=tz0)
-                   .center(side * (lx0 + LEG_T / 2), tab_y + dy).rect(LEG_T + 2, TAB_SLOT).extrude(h))
-            slots = sl_ if slots is None else slots.union(sl_)
-        endgap = (cq.Workplane("XY").workplane(offset=tz1)
-                  .center(side * (lx0 + LEG_T / 2), tab_y).rect(LEG_T + 2, TAB_W + 2 * TAB_SLOT).extrude(TAB_SLOT))
-        leg = leg.cut(pocket).cut(slots).cut(endgap)
-        # V nub on the tab's inner face, in register with a groove, SLIDE_GAP off it
-        lf = side * lx0
-        nub = (cq.Workplane("XY").workplane(offset=NUB_Z0)
-               .polyline([(lf + side * 0.01, tab_y - PITCH / 2), (lf - side * (PITCH / 2 - SLIDE_GAP * 1.414 + SLIDE_GAP), tab_y), (lf + side * 0.01, tab_y + PITCH / 2)]).close()
-               .extrude(NUB_Z1 - NUB_Z0))
-        leg = leg.union(nub)
+        if BUCKLE:
+            c_, a_ = _arm_cuts_and_adds(side)
+            leg = leg.cut(c_).union(a_)
+        else:
+            # flex tab: pocket from the outside leaves a thin tab on the inner side.
+            # Tab is rooted at the BOTTOM (prints on the leg) with its free end up.
+            tz0, tz1 = NUB_Z0 - TAB_L, NUB_Z1 + 1.0
+            tab_y = NUB_Y
+            h = tz1 - tz0 + TAB_SLOT
+            pocket = (cq.Workplane("XY").workplane(offset=tz0)
+                      .center(side * (lx0 + TAB_T + (LEG_T - TAB_T) / 2 + 0.5), tab_y).rect(LEG_T - TAB_T + 1, TAB_W + 2 * TAB_SLOT).extrude(h))
+            slots = None
+            for dy in (-(TAB_W + TAB_SLOT) / 2, (TAB_W + TAB_SLOT) / 2):
+                sl_ = (cq.Workplane("XY").workplane(offset=tz0)
+                       .center(side * (lx0 + LEG_T / 2), tab_y + dy).rect(LEG_T + 2, TAB_SLOT).extrude(h))
+                slots = sl_ if slots is None else slots.union(sl_)
+            endgap = (cq.Workplane("XY").workplane(offset=tz1)
+                      .center(side * (lx0 + LEG_T / 2), tab_y).rect(LEG_T + 2, TAB_W + 2 * TAB_SLOT).extrude(TAB_SLOT))
+            leg = leg.cut(pocket).cut(slots).cut(endgap)
+            # V nub on the tab's inner face, in register with a groove, SLIDE_GAP off it
+            lf = side * lx0
+            nub = (cq.Workplane("XY").workplane(offset=NUB_Z0)
+                   .polyline([(lf + side * 0.01, tab_y - PITCH / 2), (lf - side * (PITCH / 2 - SLIDE_GAP * 1.414 + SLIDE_GAP), tab_y), (lf + side * 0.01, tab_y + PITCH / 2)]).close()
+                   .extrude(NUB_Z1 - NUB_Z0))
+            leg = leg.union(nub)
         f = f.union(leg)
     return f.translate((0, F, 0))
 
@@ -440,6 +527,25 @@ def fittest():
         x += od / 2
     return parts
 
+
+# ---------------- BUCKLE LOCK (v16) ----------------
+BUCKLE = True          # squeeze-to-release lock instead of the old V-detent
+PR_T, PR_W = 1.5, 6.0  # spring arm (in the cradle leg's outer layer): thickness, width
+PR_GAP = 1.6           # room behind the arm so it can flex in
+PR_Z0, PR_Z1 = -26.0, -11.0   # arm root (bottom) and free top end
+PR_Y = -2.0            # arm centre, relative to the cradle stop face
+TOOTH_W, TOOTH_D = 0.8, 1.0
+TOOTH_Z0, TOOTH_Z1 = -14.4, -11.4
+TOOTH_YS = (-4.0, -2.0, 0.0)   # three teeth, 2 mm pitch
+BK_GAP = 0.35          # print-in-place clearance around the lock parts
+OW_T = 2.4             # outer rail wall thickness
+OW_Z0, OW_Z1 = -25.0, -9.0
+NOTCH_W = TOOTH_W + 2 * BK_GAP * 0.85
+NOTCH_D = TOOTH_D + BK_GAP
+BTN_GAP = 1.2          # button to rail gap = press travel
+BTN_T, BTN_W, BTN_TOP = 1.5, 6.0, -9.5
+STEM_Z1 = -15.6        # top of the stem through the window; bottom is a 45 deg ramp
+STEM_ROOT_Z = -21.5
 
 # ======================= TWO-PART VERSION (no print-only material) =======================
 TWO_PART = False   # one piece, print in place (v15)

@@ -1,8 +1,8 @@
 # Design iterations
 
-15 iterations so far. Each one starts from a decision about what to change.
+16 iterations so far. Each one starts from a decision about what to change.
 
-Volumes are the total printed plastic for that version (PETG is about 1.27 g/cm³). A dash means the number wasn't recorded. Iterations 1 to 7 used a guessed 33 mm eyepiece diameter; iteration 8 replaced it with measured values. CAD for iterations 6, 8, 12, 13, 14 and 15 is in `cad/`; the other versions were overwritten as the design changed.
+Volumes are the total printed plastic for that version (PETG is about 1.27 g/cm³). A dash means the number wasn't recorded. Iterations 1 to 7 used a guessed 33 mm eyepiece diameter; iteration 8 replaced it with measured values. CAD for iterations 6, 8, 12, 13, 14, 15 and 16 is in `cad/`; the other versions were overwritten as the design changed.
 
 ## Starting point
 
@@ -115,4 +115,17 @@ CAD: `cad/history/v14-two-part-resized/`.
 
 **Decision:** one part, no assembly.
 
-**Result:** v14's sizes, in the v12 print-in-place layout. The cradle prints already trapped on the dovetail track, with the flex detent tab and the back rail fixed to the frame. The side walls go down to the bed again so nothing prints over open air; that is where the extra 6 g over v14 comes from. There are no end stops on the cradle, for the cased phone in landscape. CAD: `cad/current/`.
+**Result:** v14's sizes, in the v12 print-in-place layout. The cradle prints already trapped on the dovetail track, with the flex detent tab and the back rail fixed to the frame. The side walls go down to the bed again so nothing prints over open air; that is where the extra 6 g over v14 comes from. There are no end stops on the cradle, for the cased phone in landscape. CAD: `cad/history/v15-one-piece/`.
+
+## 16. Buckle-style lock (about 51 cm³, about 64 g)
+
+**Decision:** the click positions weren't really working. Replace them with something like a side-release buckle, which is easier to print and easier to reach, but keep the front-to-back adjustment.
+
+**Result:**
+- Each side of the frame got an outer rail with square notches every 2 mm, held off the wall by fins with 45° gussets.
+- Each cradle leg got a spring arm rooted at its bottom, with three square teeth that sit in the notches and a thumb button through a window in the rail. The button sits 1.2 mm outside the rail, which is its press travel.
+- Squeezing the buttons about 0.9 mm lifts the teeth out of the notches; letting go locks the cradle again.
+- Square teeth hold the cradle against the phone's weight by their shape, where the old 1.5 mm V-teeth relied on spring force.
+- Checked in the model: clear at every step, blocked between steps, free to slide with the teeth pressed in, and trapped on the track.
+
+CAD: `cad/current/`.
