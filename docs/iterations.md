@@ -128,4 +128,12 @@ CAD: `cad/history/v14-two-part-resized/`.
 - Square teeth hold the cradle against the phone's weight by their shape, where the old 1.5 mm V-teeth relied on spring force.
 - Checked in the model: clear at every step, blocked between steps, free to slide with the teeth pressed in, and trapped on the track.
 
+Follow-up fix: the back rail had been 4.5 mm taller than the cradle's foot. That height suited the upright phone, whose camera plateau sat on the foot. In landscape, the foot and the rail both touch the case's back, so the taller rail would tip the phone about 4° off the eyepiece axis. The rail is now the same height as the foot.
+
+Renders (eyepieces and head are simplified stand-ins):
+
+![v16 mounted with the phone](images/v16-render-mounted-with-phone.png)
+![v16 from behind](images/v16-render-from-behind.png)
+![v16 buckle lock close-up](images/v16-render-lock-closeup.png)
+
 CAD: `cad/current/`.

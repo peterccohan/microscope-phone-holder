@@ -50,7 +50,7 @@ LENS_ABOVE_RIM = 10.0   # camera lens front to eyepiece rim; ~eye point. Main tu
 PLATEAU = 2.8       # plateau height above the flat back (18 Pro Max dummies: 11.54 - 8.75)
 BUMP_H = 2.3        # lens rings beyond the plateau (dummies: 13.77 - 11.54)
 RAIL_H = 3.5  # cradle foot height; plateau rests here, lenses float above the sleeves
-RAIL_BACK_H = RAIL_H + PLATEAU   # back rail is taller so the phone sits square to the eyepiece
+RAIL_BACK_H = RAIL_H + 0.0   # landscape: foot and back rail both touch the case back, so same height (square to the eyepiece)
 
 # ---------------- FRAME ----------------
 DECK_T = 4.0                      # frame thickness

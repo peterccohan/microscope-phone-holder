@@ -18,6 +18,10 @@ The biology lab uses Swift M7000D binocular microscopes. Recording data from the
 - **The cradle** holds the phone, in a case, in landscape: the phone's long edge sits in the hooked cradle and its back rests on a fixed back rail. The cradle slides front to back to center the camera and locks in 2 mm steps. The phone slides left and right in the cradle to put the camera over an eyepiece.
 - **One part, printed in place, no hardware.** The cradle prints already trapped on its track. Push it firmly once from each end after printing to break it free. The side walls run down to the bed so the cradle and back rail have something to print on.
 
+![v16 mounted on the microscope with a cased phone in landscape](docs/images/v16-render-mounted-with-phone.png)
+
+![v16 without the phone](docs/images/v16-render-mounted-no-phone.png)
+
 ![v16, one piece as printed](docs/images/v16-render.png)
 
 ![Cross-section through the buckle lock](docs/images/v16-lock-section.png)
@@ -49,7 +53,7 @@ Still to confirm:
 Intended setup: Bambu P1S, PETG, no supports.
 
 1. Print `cad/current/sizing-rings.3mf` first (about 20 minutes). It holds three 30 mm rings and three 37.5 mm rings. Rim notches mark the size: 1 = 0.4 mm under nominal, 2 = nominal, 3 = 0.4 mm over. Use the ring that slides on snug without forcing.
-2. Print `cad/current/phone-holder-one-piece.3mf`, sleeves down on the bed as oriented. About 51 cm³, roughly 64 g. Then break the cradle free and squeeze-and-slide it a few times.
+2. Print `cad/current/phone-holder-one-piece.3mf`, sleeves down on the bed as oriented. About 50 cm³, roughly 63 g. Then break the cradle free and squeeze-and-slide it a few times.
 3. Leave bridge settings on, cooling at 100%. The longest bridges are under the back rail and the cradle bar.
 
 ## Files
