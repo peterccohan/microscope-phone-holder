@@ -130,6 +130,8 @@ CAD: `cad/history/v14-two-part-resized/`.
 
 Follow-up fix: the back rail had been 4.5 mm taller than the cradle's foot. That height suited the upright phone, whose camera plateau sat on the foot. In landscape, the foot and the rail both touch the case's back, so the taller rail would tip the phone about 4° off the eyepiece axis. The rail is now the same height as the foot.
 
+Follow-up fix: Bambu Studio said the print needed supports. The cause was three tiny crush ribs in the left sleeve. They started where the bore narrows from 38 mm to 30 mm, so their first layers printed in midair. They now start above the taper. A layer-by-layer check of the model shows no floating islands and no overhang reaching more than 1.5 mm past its support; everything left is a bridge supported at both ends.
+
 Renders (eyepieces and head are simplified stand-ins):
 
 ![v16 mounted with the phone](images/v16-render-mounted-with-phone.png)

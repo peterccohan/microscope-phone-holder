@@ -180,7 +180,9 @@ def collar(D_top, D_base, rim_dz, tube_l, relief_od=0.0, relief_from_rim=0.0):
             pts = [(0.0, 0.0)] + [(R * math.cos(math.radians(a0 + (a1 - a0) * k / n)),
                                    R * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
             cut = cut.union(cq.Workplane("XY").workplane(offset=wz0).polyline(pts).close().extrude(wpk - wz0))
-    rib_set(grip_bot, rim_z - grip_bot, b_top, D_top)          # grip near the top
+    # top-grip ribs start above the 45 deg bore taper, so they grow out of the wall (no floating islands)
+    rz0 = grip_bot + max(0.0, (b_low - b_top) / 2) + 0.2
+    rib_set(rz0, rim_z - rz0, b_top, D_top)          # grip near the top
     rib_set(bot, BOTTOM_GRIP_H, b_low, D_base)                 # grip at the base
     return sleeve, cut, ribs, od, bot
 
