@@ -7,13 +7,13 @@ Coordinates (as mounted):
   Y = +Y toward YOU (the low side of the tilted shelf; phone rests against the fence here)
   Z = up along the eyepiece axis; Z=0 is the deck top surface
 
-Parts (two-part build, no hardware, no supports):
-  frame    - two eyepiece sleeves, a cross tie, and a dovetail track band on each side.
-             Prints UPSIDE DOWN (top face on the bed).  -> frame_print()
-  carriage - hooked phone cradle + back rail joined by three runners. Its legs hook the
-             dovetail track; a flex tab clicks into 1.5 mm detents. Prints on its back. -> carriage_print()
-  sizing rings - 25 mm and 30 mm rings at -0.4 / 0 / +0.4 mm to confirm the eyepiece fit first.
-Assembly: drop the carriage onto the back end of the track, slide it forward.
+Build (v15): ONE piece, printed in place, sleeves down on the bed, no supports.
+  Set TWO_PART = True for the v13/v14 two-part build instead.
+  frame  - two eyepiece sleeves, side walls carrying a dovetail track with 1.5 mm detent teeth,
+           fixed back rail. Walls reach the bed so everything above prints without supports.
+  cradle - hooked landscape cradle, printed already trapped on the track; legs + flex detent tab.
+           Snap it free after printing (0.3 mm gap over the wall tops).
+  sizing rings - 30 mm and 37.5 mm rings at -0.4 / 0 / +0.4 mm to confirm the eyepiece fit first.
 Run: pip install cadquery ; python scope_phone_shelf.py  (writes out/*.stl and out/assembly.step)
 """
 import cadquery as cq
@@ -442,7 +442,7 @@ def fittest():
 
 
 # ======================= TWO-PART VERSION (no print-only material) =======================
-TWO_PART = True
+TWO_PART = False   # one piece, print in place (v15)
 RAIL_OFFSET = 55.0     # back rail sits this far behind the cradle stop face (rides with the cradle)
 RUN_W, RUN_H = 3.0, 3.0   # carriage runners riding on the band tops (+ one down the middle)
 BACK_BAND_H = 5.0      # band height behind the track
@@ -551,12 +551,14 @@ def carriage_print():
 if __name__ == "__main__":
     import os
     os.makedirs("out", exist_ok=True)
-    fr = frame_print()
-    ca = carriage_print()
-    cq.exporters.export(fr, "out/frame.stl", tolerance=0.02, angularTolerance=0.1)
-    cq.exporters.export(ca, "out/carriage.stl", tolerance=0.02, angularTolerance=0.1)
+    if TWO_PART:
+        cq.exporters.export(frame_print(), "out/frame.stl", tolerance=0.02, angularTolerance=0.1)
+        cq.exporters.export(carriage_print(), "out/carriage.stl", tolerance=0.02, angularTolerance=0.1)
+    else:   # one piece, printed sleeves-down, cradle trapped on its track
+        cq.exporters.export(onepiece().translate((0, 0, -_bot())), "out/phone-holder-one-piece.stl",
+                            tolerance=0.02, angularTolerance=0.1)
     asm = (cq.Assembly().add(body(), name="frame", color=cq.Color(0.8, 0.8, 0.8))
-           .add(slider(), name="carriage", color=cq.Color(0.2, 0.45, 0.9)))
+           .add(slider(), name="cradle", color=cq.Color(0.2, 0.45, 0.9)))
     asm.save("out/assembly.step")
     cq.exporters.export(fittest(), "out/sizing-rings.stl")
     print("ok")

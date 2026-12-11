@@ -10,14 +10,14 @@ A 3D-printed mount that holds an iPhone over the eyepiece of a binocular biology
 
 The biology lab uses Swift M7000D binocular microscopes. Recording data from them means holding a phone up to an eyepiece by hand, which is hard to line up and hard to keep steady. The camera has to sit square to the eyepiece, close to it, and within about a millimeter of its center line, or the image vignettes into a small circle or misses entirely.
 
-## How it works (current version, v14)
+## How it works (current version, v15)
 
 - **Two sleeves** slide over both eyepieces at a fixed spacing. Crush ribs and a slit in each sleeve give a snug fit without tools. The left sleeve opens up at the bottom to clear the diopter ring.
 - **A track band** on each side carries a 45° dovetail rail with a row of 1.5 mm detent teeth.
-- **The carriage** holds the phone, in a case, in landscape: the phone's long edge sits in a hooked cradle and its back rests on a rail. The carriage slides front to back on the dovetail and clicks into place to center the camera front to back. The phone slides left and right in the cradle to put the camera over an eyepiece.
-- **Two parts, no hardware.** The carriage drops onto the back of the track and slides forward. Slide it all the way back to lift it off.
+- **The cradle** holds the phone, in a case, in landscape: the phone's long edge sits in the hooked cradle and its back rests on a fixed back rail. The cradle slides front to back on the dovetail and clicks into place to center the camera front to back. The phone slides left and right in the cradle to put the camera over an eyepiece.
+- **One part, printed in place, no hardware.** The cradle prints already trapped on its track. Push it firmly once from each end after printing to break it free. The side walls run down to the bed so the cradle and back rail have something to print on.
 
-![v14 print plate and assembly](docs/images/v14-render.png)
+![v15, one piece as printed](docs/images/v15-render.png)
 
 ## Compatibility
 
@@ -31,7 +31,8 @@ Other microscopes or phones need new numbers in the parameter block at the top o
 ## Status
 
 - **v13 (first print):** tested on the microscope, and the phone's camera got an image through the eyepiece. The sleeves were too tight on both eyepieces, and parts had to be broken off and adjusted to make it work.
-- **v14:** resized from those results, not yet printed.
+- **v14:** resized from those results (two parts).
+- **v15:** the same sizes as one print-in-place part; not yet printed.
 
 Still to confirm:
 
@@ -44,15 +45,15 @@ Still to confirm:
 Intended setup: Bambu P1S, PETG, no supports.
 
 1. Print `cad/current/sizing-rings.3mf` first (about 20 minutes). It holds three 30 mm rings and three 37.5 mm rings. Rim notches mark the size: 1 = 0.4 mm under nominal, 2 = nominal, 3 = 0.4 mm over. Use the ring that slides on snug without forcing.
-2. Print `cad/current/phone-holder-2-parts.3mf`. Both parts are already in print orientation: the frame upside down, the carriage on its back. About 37 cm³, roughly 48 g.
-3. Leave bridge settings on. The longest bridge is about 54 mm, under the carriage's back rail.
+2. Print `cad/current/phone-holder-one-piece.3mf`, sleeves down on the bed as oriented. About 43 cm³, roughly 54 g. Then break the cradle free and slide it a few times.
+3. Leave bridge settings on, cooling at 100%. The longest bridges are under the back rail and the cradle bar.
 
 ## Files
 
 | Path | What it is |
 |---|---|
 | `cad/current/scope_phone_shelf.py` | Parametric CadQuery model. `pip install cadquery`, then `python scope_phone_shelf.py` writes STL and STEP files to `out/`. |
-| `cad/current/phone-holder-2-parts.3mf` | Print plate: frame + carriage |
+| `cad/current/phone-holder-one-piece.3mf` | Print file: one piece, print in place |
 | `cad/current/phone-holder-assembly.step` | Assembled model for Onshape or Fusion |
 | `cad/current/sizing-rings.3mf` | Eyepiece fit test |
 | `cad/history/` | Models from earlier iterations that were kept |

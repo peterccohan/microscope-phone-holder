@@ -1,8 +1,8 @@
 # Design iterations
 
-14 iterations so far. Each one starts from a decision about what to change.
+15 iterations so far. Each one starts from a decision about what to change.
 
-Volumes are the total printed plastic for that version (PETG is about 1.27 g/cm³). A dash means the number wasn't recorded. Iterations 1 to 7 used a guessed 33 mm eyepiece diameter; iteration 8 replaced it with measured values. CAD for iterations 6, 8, 12, 13 and 14 is in `cad/`; the other versions were overwritten as the design changed.
+Volumes are the total printed plastic for that version (PETG is about 1.27 g/cm³). A dash means the number wasn't recorded. Iterations 1 to 7 used a guessed 33 mm eyepiece diameter; iteration 8 replaced it with measured values. CAD for iterations 6, 8, 12, 13, 14 and 15 is in `cad/`; the other versions were overwritten as the design changed.
 
 ## Starting point
 
@@ -109,4 +109,10 @@ Reference photos of the Swift M7000D binocular head, with a pen for scale:
 - The cradle's end stops were removed, so the cased phone can sit in landscape.
 - The sizing rings are now 30 mm and 37.5 mm.
 
-CAD: `cad/current/`.
+CAD: `cad/history/v14-two-part-resized/`.
+
+## 15. Back to one part (about 43 cm³, about 54 g)
+
+**Decision:** one part, no assembly.
+
+**Result:** v14's sizes, in the v12 print-in-place layout. The cradle prints already trapped on the dovetail track, with the flex detent tab and the back rail fixed to the frame. The side walls go down to the bed again so nothing prints over open air; that is where the extra 6 g over v14 comes from. There are no end stops on the cradle, for the cased phone in landscape. CAD: `cad/current/`.
