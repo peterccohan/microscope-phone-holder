@@ -1,0 +1,14 @@
+{
+    "type": "process",
+    "from": "User",
+    "name": "0.20mm Phone holder bridges PETG",
+    "print_settings_id": "0.20mm Phone holder bridges PETG",
+    "inherits": "0.20mm Standard @BBL X1C",
+    "version": "1.10.0.0",
+    "enable_support": "0",
+    "bridge_no_support": "1",
+    "bridge_speed": "25",
+    "internal_bridge_speed": "50",
+    "bridge_flow": "0.9",
+    "thick_bridges": "1"
+}

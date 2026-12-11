@@ -53,8 +53,11 @@ Still to confirm:
 Intended setup: Bambu P1S, PETG, no supports.
 
 1. Print `cad/current/sizing-rings.3mf` first (about 20 minutes). It holds three 30 mm rings and three 37.5 mm rings. Rim notches mark the size: 1 = 0.4 mm under nominal, 2 = nominal, 3 = 0.4 mm over. Use the ring that slides on snug without forcing.
-2. Print `cad/current/phone-holder-one-piece.3mf`, sleeves down on the bed as oriented. About 50 cm³, roughly 63 g. Then break the cradle free and squeeze-and-slide it a few times.
-3. Leave bridge settings on, cooling at 100%. The longest bridges are under the back rail and the cradle bar.
+2. Print `cad/current/phone-holder-one-piece.3mf`, sleeves down on the bed as oriented. About 50 cm³, roughly 63 g, plus about 2 g of breakaway posts. Then break the cradle free and squeeze-and-slide it a few times.
+3. Supports off. Two breakaway posts in the file hold up the middle of the two longest bridges, under the cradle bar and the back rail, which cuts each span to about 50 mm. Snap them off at their thin neck after printing (about 2 g).
+4. Bridge settings: import `cad/current/bambu-process-bridges-petg.json` in Bambu Studio (File > Import > Import Configs), or set bridge speed 25 mm/s, bridge flow 0.9, thick bridges on, and keep the part fan at 100% for overhangs.
+
+![Print plate with the two breakaway posts in orange](docs/images/v16-print-with-posts.png)
 
 ## Files
 

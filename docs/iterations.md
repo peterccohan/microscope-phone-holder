@@ -132,6 +132,8 @@ Follow-up fix: the back rail had been 4.5 mm taller than the cradle's foot. That
 
 Follow-up fix: Bambu Studio said the print needed supports. The cause was three tiny crush ribs in the left sleeve. They started where the bore narrows from 38 mm to 30 mm, so their first layers printed in midair. They now start above the taper. A layer-by-layer check of the model shows no floating islands and no overhang reaching more than 1.5 mm past its support; everything left is a bridge supported at both ends.
 
+Follow-up: the cradle bar and back rail each bridged about 100 mm, which PETG prints with noticeable sag. Two free-standing breakaway posts now sit under the middle of each, with a 0.2 mm gap on top and a 1.5 mm neck to snap at. That halves each span for about 2 g of plastic, against an estimated 8–20 g for supports under every overhang. A bridge-tuned Bambu process preset is included.
+
 Renders (eyepieces and head are simplified stand-ins):
 
 ![v16 mounted with the phone](images/v16-render-mounted-with-phone.png)

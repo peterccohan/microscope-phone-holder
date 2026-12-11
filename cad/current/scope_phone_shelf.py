@@ -656,6 +656,44 @@ def carriage_print():
     return carriage(0.0).rotate((0, 0, 0), (1, 0, 0), -90)
 
 
+# ---------------- BREAKAWAY POSTS (print aid, snap off after printing) ----------------
+POST_ON = True
+POST_W = 3.5          # post cross-section
+POST_BASE = 8.0       # wider foot on the bed for adhesion
+NECK_W = 1.5          # the snap point
+POST_GAP = 0.2        # gap under the bar (like a support's top Z distance)
+
+
+def breakaway_posts():
+    """Two free-standing posts that hold up the middle of the two ~100 mm bridges
+    (cradle bar and back rail) while printing. Not attached to the part: a 0.2 mm gap
+    on top and a 1.5 mm neck, so they snap off. Model coordinates (bed at _bot())."""
+    bot = _bot()
+    posts = None
+    for (yc, pad_y, top) in ((PRINT_F + (FENCE_BODY - FENCE_FOOT) / 2, FENCE_BODY + FENCE_FOOT - 0.6, Z_GAP),
+                             (BACK_Y, BACK_W - 0.6, 0.0)):
+        pad_x = 8.0
+        z_pad1 = top - POST_GAP          # pad top
+        z_pad0 = z_pad1 - 0.8            # pad bottom
+        flare = (max(pad_x, pad_y) - NECK_W) / 2
+        z_neck1 = z_pad0 - flare         # 45 deg flare from neck up to pad
+        z_neck0 = z_neck1 - 1.2
+        z_shaft1 = z_neck0 - (POST_W - NECK_W) / 2
+        p = _box(-POST_BASE / 2, POST_BASE / 2, yc - POST_BASE / 2, yc + POST_BASE / 2, bot, bot + 0.8)
+        p = p.union(cq.Workplane("XY").workplane(offset=bot + 0.8).center(0, yc).rect(POST_BASE, POST_BASE)
+                    .workplane(offset=(POST_BASE - POST_W) / 2).rect(POST_W, POST_W).loft())
+        p = p.union(_box(-POST_W / 2, POST_W / 2, yc - POST_W / 2, yc + POST_W / 2,
+                         bot + 0.8 + (POST_BASE - POST_W) / 2 - 0.01, z_shaft1 + 0.01))
+        p = p.union(cq.Workplane("XY").workplane(offset=z_shaft1).center(0, yc).rect(POST_W, POST_W)
+                    .workplane(offset=z_neck0 - z_shaft1).rect(NECK_W, NECK_W).loft())
+        p = p.union(_box(-NECK_W / 2, NECK_W / 2, yc - NECK_W / 2, yc + NECK_W / 2, z_neck0 - 0.01, z_neck1 + 0.01))
+        p = p.union(cq.Workplane("XY").workplane(offset=z_neck1).center(0, yc).rect(NECK_W, NECK_W)
+                    .workplane(offset=flare).rect(pad_x, pad_y).loft())
+        p = p.union(_box(-pad_x / 2, pad_x / 2, yc - pad_y / 2, yc + pad_y / 2, z_pad0 - 0.01, z_pad1))
+        posts = p if posts is None else posts.union(p)
+    return posts
+
+
 if __name__ == "__main__":
     import os
     os.makedirs("out", exist_ok=True)
