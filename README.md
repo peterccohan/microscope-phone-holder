@@ -1,5 +1,7 @@
 # Microscope Phone Holder
 
+## Workshop Instagram: [@petercohanlab](https://instagram.com/petercohanlab)
+
 A 3D-printed mount that holds an iPhone over the eyepiece of a binocular biology microscope, so the phone's camera can photograph what's on the slide.
 
 ![Current design (v13), as printed and assembled](docs/images/v13-two-part-render.png)
