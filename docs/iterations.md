@@ -1,8 +1,8 @@
 # Design iterations
 
-13 iterations so far. Each one starts from a decision about what to change.
+14 iterations so far. Each one starts from a decision about what to change.
 
-Volumes are the total printed plastic for that version (PETG is about 1.27 g/cm³). A dash means the number wasn't recorded. Iterations 1 to 7 used a guessed 33 mm eyepiece diameter; iteration 8 replaced it with measured values. CAD for iterations 6, 8, 12 and 13 is in `cad/`; the other versions were overwritten as the design changed.
+Volumes are the total printed plastic for that version (PETG is about 1.27 g/cm³). A dash means the number wasn't recorded. Iterations 1 to 7 used a guessed 33 mm eyepiece diameter; iteration 8 replaced it with measured values. CAD for iterations 6, 8, 12, 13 and 14 is in `cad/`; the other versions were overwritten as the design changed.
 
 ## Starting point
 
@@ -88,4 +88,25 @@ Reference photos of the Swift M7000D binocular head, with a pen for scale:
 
 **Decision:** split it into two parts, so nothing is printed only to hold the part up during printing.
 
-**Result:** the frame prints upside down, so its walls no longer reach down to the bed. The back rail moved onto the cradle, which became a sliding carriage, printed on its back. The carriage drops onto the back of the track and slides forward. CAD: `cad/current/`.
+**Result:** the frame prints upside down, so its walls no longer reach down to the bed. The back rail moved onto the cradle, which became a sliding carriage, printed on its back. The carriage drops onto the back of the track and slides forward. CAD: `cad/history/v13-two-part/`.
+
+**First print test, on the microscope:** with some parts broken off and adjusted by hand, it worked: the phone's camera got an image through the eyepiece. Findings:
+
+- Both sleeves were too tight.
+- The wide part of the left sleeve, which was built for 30 mm, fit the right eyepiece perfectly. So the right eyepiece is about 30 mm, and the earlier 25 mm top measurement was off.
+- The phone was used in landscape in its case, with its long edge in the cradle. In that orientation it's longer than the gap between the cradle's end stops.
+
+![v13 mounted on the microscope](images/v13-mounted.jpg)
+![v13 side view on the eyepiece](images/v13-mounted-side.jpg)
+
+## 14. Resized from the print test (about 37 cm³, about 48 g)
+
+**Decision:** keep the design and scale it to fit what the print test showed.
+
+**Result:**
+- Both sleeves are sized for a 30 mm eyepiece top.
+- The left sleeve grips the top 30 mm of the eyepiece, then opens to about 38 mm so it clears the knurled diopter ring.
+- The cradle's end stops were removed, so the cased phone can sit in landscape.
+- The sizing rings are now 30 mm and 37.5 mm.
+
+CAD: `cad/current/`.

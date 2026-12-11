@@ -19,17 +19,17 @@ Run: pip install cadquery ; python scope_phone_shelf.py  (writes out/*.stl and o
 import cadquery as cq
 
 # ---------------- MEASURE THESE ----------------
-D_L = 25.0          # left eyepiece (copper, diopter) outer diameter at the top
-D_R = 25.0          # right eyepiece outer diameter at the top
+D_L = 30.0          # left eyepiece (copper, diopter) top OD: same as the right (v13 print test)
+D_R = 30.0          # right eyepiece OD: the 30 mm bore fit it perfectly (v13 print test)
 IPD = 64.0          # eyepiece center-to-center, set the head and read the scale
 RIM_DZ_L = 0.0      # +ve if the left eyepiece rim sits higher than the right
 RIM_DZ_R = 0.0
 TUBE_L_L = 52.5     # left eyepiece: black head surface to rim
 TUBE_L_R = 52.5     # right eyepiece: black head surface to rim
-D_L_BASE = 30.0     # left tube diameter down at the head (below the diopter ring)
-D_R_BASE = 25.0
-DIOP_OD = 30.0      # left diopter ring outer diameter (sleeve clears it so it can't jam)
-DIOP_FROM_RIM = 10.0  # rim down to where the left eyepiece widens to 30 mm (MEASURE; 10 is a conservative guess)
+D_L_BASE = 37.5     # left tube diameter down at the head (below the diopter ring)
+D_R_BASE = 30.0
+DIOP_OD = 37.0      # left diopter ring outer diameter (sleeve clears it so it can't jam)
+DIOP_FROM_RIM = 30.0  # rim down to the top of the left knurled diopter ring (estimated from photos)
 
 # ---------------- FIT / OPTICS ----------------
 CLEAR = 0.30        # diametral clearance on the collar bore
@@ -90,6 +90,7 @@ HOOK = 3.0             # hook reach over the screen edge
 HOOK_T = 2.5
 FENCE_LIP_H = PHONE_T + 0.8 + HOOK + 1.6  # cradle height above the foot (hook underside is chamfered 45 deg)
 END_STOP = 3.0  # end walls on the cradle
+END_STOPS_ON = False  # off: a cased phone in landscape overhangs both cradle ends
 HOOK_SEG = 8.0       # hook is split into segments this long, centred on each plate post
 POST_X, POST_Y = 3.0, 3.0   # leg post below the leg (tapers to the leg at 45 deg)
 LEG_ROOT = 1.5       # full leg starts this far below the tab root
@@ -318,6 +319,8 @@ def slider_onepiece(F=None):
         f = f.cut(cq.Workplane("XY").workplane(offset=hz0).center(xc, -HOOK / 2 - 0.5)
                   .rect(gap, HOOK + 1.0).extrude(top - hz0 + 1))
     for sx in (-1, 1):   # phone end stops, sitting over the side walls
+        if not END_STOPS_ON:
+            continue
         x = sx * (lx1 - END_STOP / 2)     # at the bar ends, over the legs: max sideways travel
         f = f.union(cq.Workplane("XY").workplane(offset=RAIL_H - 0.01).center(x, -HOOK / 2)
                     .rect(END_STOP, HOOK + 0.02).extrude(hook_tip_z - HOOK - RAIL_H + 0.02))
