@@ -140,4 +140,19 @@ Renders (eyepieces and head are simplified stand-ins):
 ![v16 from behind](images/v16-render-from-behind.png)
 ![v16 buckle lock close-up](images/v16-render-lock-closeup.png)
 
+CAD: `cad/history/v16-one-piece-buckle/`.
+
+## 17. Two parts again, sturdier (about 93 g with posts)
+
+**Decision:** print-in-place really wasn't working, and the part felt flimsy. Make it sturdier and print it as two pieces.
+
+**Result:**
+- **Frame:** sleeve walls 2.4 mm (were 1.8), side bands 4 mm (were 3). Each band carries a 24 mm deep U-channel with a floor, end walls and a ribbed outer wall: a box beam instead of a free-standing rail. A cross tie behind the sleeves closes the two back strips into a frame; before, they hung off one end and flexed about 2 mm under a light tap.
+- **Carriage:** cradle plate 4 mm, a continuous hook, three runners, and a back rail with a stiffening rib.
+- **Lock:** a snap-in buckle. Spring arms on the carriage legs carry three teeth with 45° lead-ins and flat tops. Pushing down cams the arms in until the teeth click into notches every 2 mm; the flat tops stop the carriage from lifting. Squeezing the finger pads 2.2 mm (about 12 N per side) pulls the teeth 1.45 mm, 0.5 mm more than they need to clear.
+- **Checked in the model:** no interference anywhere from 7 to 31 mm of travel, jammed between steps, held against lifting, free to slide and lift out with the teeth retracted. Both parts are single watertight solids with no floating islands and no overhang over 1.5 mm in their print orientations.
+- Built by splitting the frame and carriage between two parallel CAD passes against one shared dimension file, then having each pass review the other part. The reviews caught a collision at the far end of travel, too little release margin, 0.75 mm notch ridges (now 1 mm), the floppy back strips, and breakaway posts too thin to stand 50 mm tall.
+
+![v17 parts](images/render-v17-two-parts.png)
+
 CAD: `cad/current/`.
