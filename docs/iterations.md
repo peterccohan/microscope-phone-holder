@@ -155,4 +155,19 @@ CAD: `cad/history/v16-one-piece-buckle/`.
 
 ![v17 parts](images/render-v17-two-parts.png)
 
+CAD: `cad/history/v17-two-part-buckle/`. Never printed: replaced by v18 the same day.
+
+## 18. Bolt-on clamp (about 76 g with fins)
+
+**Decision:** the printed v16 fit the microscope well, but it was flimsy and the holding mechanism didn't really hold. Keep v16's fit, keep two parts, and hold the carriage with an M3 × 10 mm bolt instead of a printed spring lock.
+
+**Result:**
+- Sleeve bores and spacing are the same as v16. The walls are thicker, 2.4 mm against 1.8, with the extra on the outside only.
+- Each frame side band is 5 mm thick, with a 12 mm deep clamp zone carrying 45° serrations, a bolt hole and a trapped-nut pocket. The two back strips are tied together behind the sleeves.
+- Each carriage side has a 4 mm skirt with matching serrations and a 24 mm slot. Tightening the bolt meshes the serrations, so position is held by their shape in 1 mm steps, not by friction or a printed spring.
+- Checked in the model: clear at every whole-mm position from 7 to 31, blocked at half-steps, the bolt clear of both parts across the full slot, and the nut fits its pocket. Both parts print with no supports.
+- 17 g lighter than v17, because the U-channel and spring arms are gone.
+
+![v18 parts](images/render-v18-two-parts.png)
+
 CAD: `cad/current/`.
