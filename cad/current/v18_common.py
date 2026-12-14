@@ -130,8 +130,8 @@ def slot_local():                    # slot centre-line ends (local y): bolt rea
     return BOLT_Y - TRAVEL_Y1, BOLT_Y - TRAVEL_Y0        # -46 .. -22
 STRIP_Y1 = 36.0                      # band front end (no channel any more)
 
-# v18.1: sleeves tightened after the v18 print test (fit was loose): bores 1.25 mm smaller in diameter
-SLEEVE_TIGHTEN = 1.25
+# v18.1: sleeves tightened after the v18 print test (fit was loose): bores 0.5 mm smaller in diameter
+SLEEVE_TIGHTEN = 0.5
 base.D_L, base.D_R = 30.0 - SLEEVE_TIGHTEN, 30.0 - SLEEVE_TIGHTEN
 base.D_L_BASE, base.D_R_BASE = 37.5 - SLEEVE_TIGHTEN, 30.0 - SLEEVE_TIGHTEN
 base.DIOP_OD = 37.0 - SLEEVE_TIGHTEN   # diopter clearance tightened the same amount

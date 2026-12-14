@@ -172,8 +172,8 @@ CAD: `cad/history/v17-two-part-buckle/`. Never printed: replaced by v18 the same
 
 CAD: `cad/current/` (v18 print file kept in `cad/history/v18-two-part-bolt/`).
 
-## 18.1. Tighter sleeves
+## 18.2. Slightly tighter sleeves
 
-**Decision:** v18 printed and worked well; the sleeves just sat a little loose. Tighten them 1–1.5 mm.
+**Decision:** v18 printed and worked well; the sleeves just sat a little loose. A 1.25 mm tighter version was drafted first, then cut back to 0.5 mm.
 
-**Result:** every sleeve bore is 1.25 mm smaller in diameter: tops and the right sleeve 29.05 mm (crush ribs 28.25), the left sleeve's lower section 36.5 mm (ribs 35.75). Nothing else changed. Fit, lock, bolt and print checks re-run and passed.
+**Result:** every sleeve bore is 0.5 mm smaller in diameter: tops and the right sleeve 29.8 mm (crush ribs 29.0), the left sleeve's lower section 37.3 mm (ribs 36.5). Nothing else changed. Fit, lock, bolt and print checks re-run and passed.

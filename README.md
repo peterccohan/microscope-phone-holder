@@ -41,7 +41,7 @@ Other microscopes or phones need new numbers in the parameter block at the top o
 - **v16:** the old detent replaced with a squeeze-to-release buckle lock. Print-in-place didn't work well in practice.
 - **v17:** back to two parts, rebuilt sturdier with a snap-in buckle lock; never printed.
 - **v18:** v16's fit, sturdier, with an M3 bolt-on serrated clamp instead of the buckle. Printed and works well; the sleeves were a little loose.
-- **v18.1:** sleeve bores 1.25 mm smaller in diameter (right 29.05 mm with ribs at 28.25; left 29.05 at the top and 36.5 at the bottom).
+- **v18.2:** sleeve bores 0.5 mm smaller in diameter (right 29.8 mm with ribs at 29.0; left 29.8 at the top and 37.3 at the bottom). A 1.25 mm version (v18.1) was drafted and dropped as too much.
 
 Still to confirm:
 
@@ -53,7 +53,7 @@ Still to confirm:
 
 Intended setup: Bambu P1S, PETG, no supports.
 
-1. Print `cad/current/phone-holder-v18.1-tight-sleeves.3mf`. Both parts are on one plate, already oriented: the frame upside down, the carriage lying on its back. About 75 g total (frame 43 g, carriage 29 g, breakaway fins 3 g).
+1. Print `cad/current/phone-holder-v18.2-sleeves-0.5-tighter.3mf`. Both parts are on one plate, already oriented: the frame upside down, the carriage lying on its back. About 75 g total (frame 43 g, carriage 29 g, breakaway fins 3 g).
 2. Supports off. Two breakaway fins under the carriage's back rail halve its 47 mm bridge. Snap them off with pliers and sand the nubs on the cradle foot flush.
 3. Bridge settings: import `cad/current/bambu-process-bridges-petg.json` in Bambu Studio (File > Import > Import Configs), or set bridge speed 25 mm/s, bridge flow 0.9, thick bridges on.
 4. Hardware: 2 × M3 × 10 mm socket-head bolts and 2 × M3 hex nuts. A 2.5 mm hex key tightens them.
@@ -66,7 +66,7 @@ Intended setup: Bambu P1S, PETG, no supports.
 | Path | What it is |
 |---|---|
 | `cad/current/v18_common.py`, `frame_v18.py`, `carriage_v18.py` | Parametric CadQuery model (shared dimensions, frame, carriage); sleeve geometry comes from `scope_phone_shelf.py`. `pip install cadquery trimesh`, then `python export_v18.py` writes the print plate, STEP and STLs to `out/`. |
-| `cad/current/phone-holder-v18.1-tight-sleeves.3mf` | Print file: frame + carriage on one plate |
+| `cad/current/phone-holder-v18.2-sleeves-0.5-tighter.3mf` | Print file: frame + carriage on one plate |
 | `cad/current/phone-holder-v18-assembly.step` | Assembled model for Onshape or Fusion |
 | `cad/current/sizing-rings.3mf` | Eyepiece fit test |
 | `cad/history/` | Models from earlier iterations that were kept |
