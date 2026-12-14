@@ -135,3 +135,7 @@ SLEEVE_TIGHTEN = 0.5
 base.D_L, base.D_R = 30.0 - SLEEVE_TIGHTEN, 30.0 - SLEEVE_TIGHTEN
 base.D_L_BASE, base.D_R_BASE = 37.5 - SLEEVE_TIGHTEN, 30.0 - SLEEVE_TIGHTEN
 base.DIOP_OD = 37.0 - SLEEVE_TIGHTEN   # diopter clearance tightened the same amount
+# keep the side bands (and the carriage that rides on them) exactly where they were on the printed v18
+_FX_V18 = 54.8
+def fx():
+    return _FX_V18
