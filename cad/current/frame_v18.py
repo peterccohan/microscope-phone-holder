@@ -58,6 +58,9 @@ def _side(side):
     return band.cut(hole).cut(nut)
 
 
+LABEL, LABEL_H, LABEL_DEPTH = "M7000D", 3.6, 0.6
+
+
 def frame():
     solid, cuts, ribs = _sleeves()
     for side in (+1, -1):
@@ -70,6 +73,11 @@ def frame():
     for r in ribs:
         solid = solid.union(r)
     # the cage/bore cuts must not have reached the track: re-cut only the notches is unnecessary (cuts are sleeve-local)
+    # engrave the microscope model on the underside of each clamp zone (faces up when printed upside down)
+    for sx in (+1, -1):
+        pl = cq.Plane(origin=(sx * c.fx(), (c.CLAMP_Y0 + c.CLAMP_Y1) / 2 + 2.0, -c.CLAMP_D), xDir=(0, 1, 0), normal=(0, 0, -1))
+        txt = cq.Workplane(pl).text(LABEL, LABEL_H, -LABEL_DEPTH, kind="bold", halign="center", valign="center", combine=False)
+        solid = solid.cut(txt)
     return solid.clean()
 
 

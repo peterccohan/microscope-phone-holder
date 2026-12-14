@@ -177,3 +177,5 @@ CAD: `cad/current/` (v18 print file kept in `cad/history/v18-two-part-bolt/`).
 **Decision:** v18 printed and worked well; the sleeves just sat a little loose. A 1.25 mm tighter version was drafted first, then cut back to 0.5 mm.
 
 **Result:** every sleeve bore is 0.5 mm smaller in diameter: tops and the right sleeve 29.8 mm (crush ribs 29.0), the left sleeve's lower section 37.3 mm (ribs 36.5). Nothing else changed. Fit, lock, bolt and print checks re-run and passed.
+
+Follow-up: "M7000D" is engraved 0.6 mm deep on the underside of both side bands' clamp zones (the face that points up on the print bed), so each frame shows which microscope it fits.

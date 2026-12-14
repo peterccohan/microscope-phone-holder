@@ -13,7 +13,7 @@ The biology lab uses Swift M7000D binocular microscopes. Recording data from the
 ## How it works (current version, v18)
 
 - **Two parts plus two M3 × 10 mm bolts and two M3 hex nuts.** A frame that slides onto the eyepieces, and a carriage that holds the phone. Both print flat with no supports.
-- **The frame:** two sleeves at a fixed spacing (same sizes as the v16 print that fit), joined into a closed frame by side bands and cross ties. Each side band has a serrated clamp face, a bolt hole, and a hex pocket that traps the nut.
+- **The frame:** two sleeves at a fixed spacing (same sizes as the v16 print that fit), joined into a closed frame by side bands and cross ties. Each side band has a serrated clamp face, a bolt hole, a hex pocket that traps the nut, and "M7000D" engraved underneath.
 - **The carriage** holds the phone, in a case, in landscape: its long edge sits in a hooked cradle and its back rests on a back rail. On each side a skirt hangs down outside the frame's band, with a 24 mm slot for the bolt.
 - **Bolt-on lock.** Loosen both bolts, slide the carriage front to back to center the camera, then tighten. Matching 45° serrations on the band and the skirt mesh in 1 mm steps, so the clamped position can't slip.
 - The phone slides left and right in the cradle to put the camera over an eyepiece.
